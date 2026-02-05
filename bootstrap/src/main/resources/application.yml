@@ -1,0 +1,121 @@
+server:
+  port: 8080
+  servlet:
+    context-path: /ecommerce
+  error:
+    include-message: always
+    include-binding-errors: always
+
+spring:
+  application:
+    name: ecommerce-platform
+
+  profiles:
+    active: dev
+
+  datasource:
+    url: jdbc:postgresql://localhost:5432/ecommerce_db
+    username: postgres
+    password: postgres
+    driver-class-name: org.postgresql.Driver
+
+    Hikari:
+      maximum-pool-size: 10
+      minimum-idle: 5
+      connection-timeout: 30000
+      idle-timeout: 600000
+      max-lifetime: 1800000
+      pool-name: EcommerceHikariPool
+
+  jpa:
+    database-platform: org.hibernate.dialect.PostgreSQLDialect
+    hibernate:
+      ddl-auto: validate
+    show-sql: false
+    properties:
+      hibernate:
+        format_sql: true
+        use_sql_comments: true
+        JDBC:
+          batch_size: 20
+        order_inserts: true
+        order_updates: true
+        default_schema: public
+
+  flyway:
+    enabled: true
+    baseline-on-migrate: true
+    locations: classpath:db/migration
+    validate-on-migrate: true
+    schemas: user_schema,product_schema,order_schema
+
+  Jackson:
+    serialization:
+      write-dates-as-timestamps: false
+      indent-output: true
+    deserialization:
+      fail-on-unknown-properties: false
+    default-property-inclusion: non_null
+
+jwt:
+  secret: ecommerce-super-secret-key-for-jwt-token-generation-must-be-at-least-256-bits-long-for-hs256
+  expiration: 86400000
+
+logging:
+  level:
+    root: INFO
+    com.ecommerce: DEBUG
+    org.springframework.web: DEBUG
+    org.springframework.security: DEBUG
+    org.hibernate.SQL: DEBUG
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss} - %logger{36} - %msg%n"
+    file: "%d{yyyy-MM-dd HH:mm:ss} [%thread] %-5level %logger{36} - %msg%n"
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,prometheus
+  endpoint:
+    health:
+      show-details: always
+  info:
+    env:
+      enabled: true
+
+info:
+  app:
+    name: E-Commerce Platform
+    description: Multi-vendor marketplace with modular monolith architecture
+    version: 1.0.0-SNAPSHOT
+    modules:
+      - user-module
+      - product-module
+      - order-module (coming soon)
+
+springdoc:
+  api-docs:
+    path: /v3/api-docs
+    enabled: true
+  swagger-ui:
+    path: /swagger-ui.html
+    enabled: true
+    tags-sorter: alpha
+    operations-sorter: alpha
+    display-request-duration: true
+    disable-swagger-default-url: true
+  show-actuator: true
+
+  spring:
+    mail:
+      host: smtp.gmail.com
+      port: 587
+      username: your_email@gmail.com
+      password: YOUR_APP_PASSWORD
+      properties:
+        mail:
+          SMTP:
+            auth: true
+            STARTTLS:
+              enable: true
